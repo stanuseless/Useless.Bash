@@ -1,16 +1,15 @@
 #!/usr/local/bin/bash
 
-REP_GROUP='stanuseless'
 REP_OWNER='stanuseless'
 REP_NAME='Useless.Bash'
-VERSION_NAME='0.8.0'
+VERSION_NAME='0.8.1'
+SIGNING_GROUP='stanuseless'
 
 unset BUILD_VARIANT
 unset BUILD_WORKDIR
 
 while [[ $# -gt 0 ]]; do
- if [[ $# -lt 2 ]]; then
-  echo 'Wrong flags!' >&2; exit 1; fi
+ if [[ $# -lt 2 ]]; then echo 'Wrong flags!' >&2; exit 1; fi
  case "$1" in
   '--build_variant')
    if [[ -v BUILD_VARIANT ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
@@ -57,15 +56,14 @@ fi
 
 #
 
-if [[ -d "${BUILD_WORKDIR}/build/" ]];
- then echo 'Build dir exists!' >&2; exit 1; fi
+if [[ -d "${BUILD_WORKDIR}/build/" ]]; then
+ echo 'Build dir exists!' >&2; exit 1; fi
 
 mkdir "${BUILD_WORKDIR}/build/"
 mkdir -p "${BUILD_WORKDIR}/build/yml/"
 SUBJECT="${BUILD_WORKDIR}/build/yml/metadata.yml"
 echo "\
 repository:
- group: '${REP_GROUP}'
  owner: '${REP_OWNER}'
  name: '${REP_NAME}'
 build:
@@ -73,6 +71,7 @@ build:
  version: '${BUILD_VERSION}'
 signing:
  alias: '${SIGNING_ALIAS}'
+ group: '${SIGNING_GROUP}'
 " > "${SUBJECT}"
 
 if [[ ! -s "${BUILD_WORKDIR}/LICENSE" ]]; then
@@ -86,6 +85,6 @@ if [[ ! -s "${BUILD_WORKDIR}/README.md" ]]; then
 mkdir -p "${BUILD_WORKDIR}/build/tar/"
 SUBJECT="${BUILD_WORKDIR}/build/tar/${REP_NAME}-${BUILD_VERSION}.tar.gz"
 
-(set -x; cd "${BUILD_WORKDIR}" \
+(BASH_XTRACEFD=1; set -x; cd "${BUILD_WORKDIR}" \
  && tar -czf "${SUBJECT}" './src/main/bash/' './LICENSE' './README.md')
 if [[ $? != 0 ]]; then echo "Tar ${REP_NAME}-${BUILD_VERSION} error!" >&2; exit 1; fi
